@@ -6,6 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#14150f">
 <title>아이언 스코프</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="아이언 스코프">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -56,7 +60,8 @@ small{font-size:13px;color:var(--mut)}
 .dot.on{display:block}
 .sea{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);padding:8px 12px}
 .sea i{flex:1;height:6px;border-radius:3px;background:#2a2c20;overflow:hidden}.sea i em{display:block;height:100%;background:var(--brass)}
-.txt{font-size:13px;color:var(--mut);padding:6px;justify-self:center;min-height:36px}
+.txt{font-size:13px;color:var(--mut);padding:6px 10px;min-height:40px}
+.opt{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
 </style>
 <section id="home" class="scr on">
   <div class="top"><span class="chip" id="hRank"></span><span class="chip"><span class="cn"></span><b class="gv">0</b></span></div>
@@ -70,7 +75,7 @@ small{font-size:13px;color:var(--mut)}
       <button class="btn" data-go="mis">일일 임무<b class="dot" id="mDot"></b></button>
       <button class="btn" data-go="sea">시즌</button>
     </div>
-    <button class="txt" id="snd">소리·진동 켜짐</button>
+    <div class="opt"><button class="txt" id="sens">조준 감도: 보통</button><button class="txt" id="snd">소리·진동 켜짐</button></div>
   </div>
 </section>
 
@@ -259,7 +264,7 @@ const TT={
 const KEY='ironscope_v1',pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 const dnum=s=>{const[a,b,c]=s.split('-').map(Number);return Math.round(new Date(a,b-1,c).getTime()/864e5)};
-const def=()=>({gold:400,medals:0,stars:{},owned:[0],eq:0,up:{},sea:{n:1,start:today(),sp:0,cl:[]},daily:{date:'',ids:[],p:{},cl:[]},tut:0,snd:1,games:0,wins:0,lastMap:0});
+const def=()=>({gold:400,medals:0,stars:{},owned:[0],eq:0,up:{},sea:{n:1,start:today(),sp:0,cl:[]},daily:{date:'',ids:[],p:{},cl:[]},tut:0,snd:1,sens:1,games:0,wins:0,lastMap:0});
 let S;try{S=Object.assign(def(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=def()}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rankIdx=m=>{let i=0;RANKS.forEach((r,j)=>{if(m>=r[1])i=j});return i};
@@ -412,10 +417,10 @@ function newGame(o){
   score:0,shots:0,hits:0,crits:0,kills:0,air:0,gnd:0,spawned:0,
   wave:0,toSpawn:0,spT:0,between:0,time:150,maxC:3+Math.floor(diff/5),state:o.demo?'demo':'intro',paused:false,ambT:0,
   rv:{name:NAMES[Math.random()*NAMES.length|0],ri:rri,score:0,next:rnd(3,5),dmg:80+diff*6,iv:Math.max(1.8,5.2-diff*.17),crit:.25+diff*.02,miss:Math.max(.05,.22-diff*.008)}}}
-const s0=()=>Math.max(H/WH,Math.min(H/1000,W/1100));
+const s0=()=>Math.max(H/1050,W/1500);
 const scl=()=>s0()*(1+(G.gs.zoom-1)*G.z);
-function camP(){const z=G.z;let sx=0,sy=0;if(z>.01){const settle=1+1.6*Math.max(0,.5-G.zh)/.5,br=1+Math.max(0,G.zh-5)*.7,a=16/G.gs.stab*settle*br;sx=(Math.sin(G.tt*1.1)*a+Math.sin(G.tt*2.7)*a*.3)*z;sy=Math.sin(G.tt*1.6+1)*a*.7*z}return{x:G.ax+sx,y:G.ay+sy-G.kick}}
-function clampAim(){const sc=scl(),vw=W/sc,vh=H/sc;G.ax=vw>=WW?WW/2:cl(G.ax,vw/2,WW-vw/2);G.ay=vh>=WH?WH/2:cl(G.ay,vh/2,WH-vh/2)}
+function camP(){const z=G.z;let sx=0,sy=0;if(z>.01){const settle=1+1.6*Math.max(0,.5-G.zh)/.5,br=1+Math.max(0,G.zh-5)*.7,a=16/G.gs.stab*settle*br;sx=(Math.sin(G.tt*1.1)*a+Math.sin(G.tt*2.7)*a*.3)*z;sy=Math.sin(G.tt*1.6+1)*a*.7*z}const px=G.ax+sx,py=G.ay+sy-G.kick,sc=scl(),vw=W/sc,vh=H/sc,kx=vw>=WW?WW/2:cl(px,vw/2,WW-vw/2),ky=cl(py,Math.min(vh/2,WH/2),WH-vh/2+220);return{x:kx+(px-kx)*z,y:ky+(py-ky)*z,px,py}}
+function clampAim(){G.ax=cl(G.ax,0,WW);G.ay=cl(G.ay,40,WH-30)}
 
 function spawn(){
  const m=G.m,k=m.types[Math.random()*m.types.length|0],d=TT[k],dir=Math.random()<.5?1:-1;
@@ -444,7 +449,7 @@ function fire(){
  if(!G||G.state!=='play'||G.paused||G.rl>0||G.cd>0)return;
  if(G.ammo<=0){reload();return}
  G.ammo--;G.cd=G.gs.rate;G.shots++;
- const c=camP();let px=c.x,py=c.y;if(G.z<.5){const a=rnd(0,TAU),r=Math.sqrt(Math.random())*70;px+=Math.cos(a)*r;py+=Math.sin(a)*r}
+ const c=camP();let px=c.px,py=c.py;if(G.z<.5){const a=rnd(0,TAU),r=Math.sqrt(Math.random())*70;px+=Math.cos(a)*r;py+=Math.sin(a)*r}
  const tt=.3/G.gs.vel,vh=H/scl();G.B.push({me:1,x:px,y:py,t:tt,T:tt,sx:c.x+rnd(-30,30),sy:c.y+vh*.6});
  G.kick+=(G.z>.5?34:14)/G.gs.stab;G.flash=.09;SND.shot();vib(25)}
 function reload(){if(!G||G.state!=='play'||G.rl>0||G.ammo>=G.gs.mag)return;G.rl=G.gs.rel;SND.reload()}
@@ -476,7 +481,7 @@ function upd(dt,rdt){
  G.kick*=Math.exp(-7*rdt);G.cd=Math.max(0,G.cd-dt);G.hm=Math.max(0,G.hm-rdt);G.flash=Math.max(0,G.flash-rdt);
  if(G.rl>0){G.rl-=dt;if(G.rl<=0){G.rl=0;G.ammo=G.gs.mag}}
  if(G.state==='play'){
-  if(G.hold)fire();
+  keyMove(rdt);if(G.hold)fire();
   if(G.ammo===0&&G.rl===0&&G.cd===0)reload();
   G.time-=dt;if(G.time<=0){G.time=0;endMatch();return}
   if(G.between>0){G.between-=dt;if(G.between<=0)nextWave()}
@@ -509,10 +514,10 @@ function render(){
  const m=G.m,sc=scl(),c=camP();
  cx.setTransform(DPR,0,0,DPR,0,0);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
  cx.fillStyle=m.sky[1];cx.fillRect(0,0,W,H);
- const ox=W/2-c.x*sc,oy=H/2-c.y*sc,X=W/2,Y=H/2;
+ const ox=W/2-c.x*sc,oy=H/2-c.y*sc,X=W/2+(c.px-c.x)*sc,Y=H/2+(c.py-c.y)*sc;
  cx.setTransform(DPR*sc,0,0,DPR*sc,DPR*ox,DPR*oy);
  cx.fillStyle=m.k==='coast'?'#1e292e':sh(m.gnd,-.3);cx.fillRect(-4000,m.gy,WW+8000,4000);
- cx.drawImage(G.bg,0,0);
+ cx.drawImage(G.bg,0,0);cx.drawImage(G.bg,0,0,2,WH,-3000,0,3000,WH);cx.drawImage(G.bg,WW-2,0,2,WH,WW,0,3000,WH);cx.fillStyle=m.sky[0];cx.fillRect(-3000,-3000,WW+6000,3000);
  for(const a of G.A){const k=a.life/a.max;if(a.fl){const g=cx.createRadialGradient(a.x,a.y,0,a.x,a.y,a.r);g.addColorStop(0,`rgba(255,190,110,${.5*k})`);g.addColorStop(1,'rgba(255,150,60,0)');cx.fillStyle=g;cx.fillRect(a.x-a.r,a.y-a.r,a.r*2,a.r*2)}
   else{const r=a.r*(1+(1-k)*.9),al=Math.min(1,(1-k)*8)*k*.85;if(k>.93){cx.fillStyle=`rgba(255,180,90,${(k-.93)*12})`;E(cx,a.x,a.y,r*.8)}cx.fillStyle=`rgba(28,26,24,${al})`;for(const o of a.o)E(cx,a.x+o[0]*r*.6,a.y+o[1]*r*.4,r*o[2])}}
  const ord=G.T.slice().sort((a,b)=>(a.d.air?0:1)-(b.d.air?0:1)||(a.d.air?a.sc-b.sc:a.y-b.y));G.ord=ord;
@@ -529,10 +534,10 @@ function render(){
  cx.globalCompositeOperation='source-over';
  cx.setTransform(DPR,0,0,DPR,0,0);
  cx.textAlign='center';cx.font='900 17px "Noto Sans KR",sans-serif';cx.lineJoin='round';
- for(const f of G.F){const x=(f.x-c.x)*sc+X,y=(f.y-c.y)*sc+Y;cx.globalAlpha=Math.min(1,f.life*2);cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.75)';cx.strokeText(f.s,x,y);cx.fillStyle=f.c;cx.fillText(f.s,x,y)}
+ for(const f of G.F){const x=(f.x-c.x)*sc+W/2,y=(f.y-c.y)*sc+H/2;cx.globalAlpha=Math.min(1,f.life*2);cx.lineWidth=4;cx.strokeStyle='rgba(0,0,0,.75)';cx.strokeText(f.s,x,y);cx.fillStyle=f.c;cx.fillText(f.s,x,y)}
  cx.globalAlpha=1;
  if(m.k==='snow'){if(!G.snow.length)for(let i=0;i<80;i++)G.snow.push({x:rnd(0,1),y:rnd(0,1),v:rnd(.05,.15),r:rnd(1,2.6)});cx.fillStyle='rgba(255,255,255,.8)';for(const f of G.snow){f.y+=f.v/60;f.x+=Math.sin(G.tt+f.y*9)*.0008;if(f.y>1){f.y=0;f.x=Math.random()}E(cx,f.x*W,f.y*H,f.r)}}
- const vg2=cx.createRadialGradient(X,Y,Math.min(W,H)*.35,X,Y,Math.max(W,H)*.75);vg2.addColorStop(0,'rgba(0,0,0,0)');vg2.addColorStop(1,'rgba(0,0,0,.45)');cx.fillStyle=vg2;cx.fillRect(0,0,W,H);
+ const vg2=cx.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.max(W,H)*.75);vg2.addColorStop(0,'rgba(0,0,0,0)');vg2.addColorStop(1,'rgba(0,0,0,.45)');cx.fillStyle=vg2;cx.fillRect(0,0,W,H);
  if(G.state==='demo')return;
  if(G.flash>0){cx.fillStyle=`rgba(255,210,140,${G.flash*2.2})`;cx.fillRect(0,0,W,H)}
  const z=G.z;
@@ -573,9 +578,10 @@ function loop(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
  requestAnimationFrame(loop)}
 
 /* ---------- 입력 ---------- */
-let drag=null;
+let drag=null;const SENS=[.75,1.15,1.7],SENSN=['느림','보통','빠름'];
+
 cv.addEventListener('pointerdown',e=>{if(!G||G.state!=='play')return;au();drag={id:e.pointerId,x:e.clientX,y:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!G||G.paused)return;const sc=scl(),k=G.z>.5?.85:1.15;G.ax+=(e.clientX-drag.x)/sc*k;G.ay+=(e.clientY-drag.y)/sc*k;drag.x=e.clientX;drag.y=e.clientY;clampAim()});
+cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!G||G.paused)return;const sc=scl(),k=SENS[S.sens??1]*(G.z>.5?.75:1);G.ax+=(e.clientX-drag.x)/sc*k;G.ay+=(e.clientY-drag.y)/sc*k;drag.x=e.clientX;drag.y=e.clientY;clampAim()});
 const endDrag=e=>{if(drag&&e.pointerId===drag.id)drag=null};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 const fb=$('#fire');
@@ -585,7 +591,8 @@ fb.addEventListener('pointerup',fu);fb.addEventListener('pointercancel',fu);fb.a
 $('#zm').addEventListener('pointerdown',e=>{e.preventDefault();au();if(G&&G.state==='play'){G.zt=G.zt?0:1;SND.click()}});
 $('#rl').addEventListener('pointerdown',e=>{e.preventDefault();reload()});
 addEventListener('keydown',e=>{if(!G||G.state!=='play')return;if(e.code==='Space'){e.preventDefault();G.hold=true;fire()}if(e.key==='z'||e.key==='Z'){G.zt=G.zt?0:1}if(e.key==='r'||e.key==='R')reload()});
-addEventListener('keyup',e=>{if(e.code==='Space'&&G)G.hold=false});
+const KEYS={};addEventListener('keyup',e=>{KEYS[e.code]=0;if(e.code==='Space'&&G)G.hold=false});addEventListener('keydown',e=>{KEYS[e.code]=1;if(e.code.startsWith('Arrow'))e.preventDefault()});
+function keyMove(rdt){const sp=700*SENS[S.sens??1]/(1+(G.gs.zoom-1)*G.z);const kx=(KEYS.ArrowRight||KEYS.KeyD?1:0)-(KEYS.ArrowLeft||KEYS.KeyA?1:0),ky=(KEYS.ArrowDown||KEYS.KeyS?1:0)-(KEYS.ArrowUp||KEYS.KeyW?1:0);G.ax+=kx*sp*rdt;G.ay+=ky*sp*rdt}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.state==='play'&&!G.paused)pauseMenu()});
 
 /* ---------- 화면 ---------- */
@@ -605,7 +612,7 @@ function seaInfo(){const tier=Math.min(20,Math.floor(S.sea.sp/60)),left=28-(dnum
 function renderHome(){seaCheck();dailyCheck();const ri=rankIdx(S.medals);
  $('#hRank').innerHTML=insig(ri)+`<span>${RANKS[ri][0]}</span><small>메달 ${fmt(S.medals)}</small>`;
  const si=seaInfo();$('#hSea').innerHTML=`<span>시즌 ${S.sea.n} · ${si.left}일 남음</span><i><em style="width:${(si.tier+si.pr)/20*100}%"></em></i><span>${si.tier}/20단계</span>`;
- $('#mDot').classList.toggle('on',misDone());$('#snd').textContent='소리·진동 '+(S.snd?'켜짐':'꺼짐');gold()}
+ $('#mDot').classList.toggle('on',misDone());$('#snd').textContent='소리·진동 '+(S.snd?'켜짐':'꺼짐');$('#sens').textContent='조준 감도: '+SENSN[S.sens??1];gold()}
 function renderMaps(){gold();$('#mapL').innerHTML=MAPS.map((m,i)=>`<div class="mc pan ${stageOpen(i,0)?'':'lk'}"><div class="mh" style="--a:${m.sky[2]};--b:${m.sky[0]}"><h3>${i+1}. ${m.n}</h3><p>${m.d}</p></div><div class="st">${[0,1,2,3].map(s=>`<button class="sg" data-m="${i}" data-s="${s}" ${stageOpen(i,s)?'':'disabled'}><span>${i+1}-${s+1}</span><span>${stars(S.stars[i+'-'+s]||0,14)}</span></button>`).join('')}</div></div>`).join('')}
 function renderArm(){gold();$('#armL').innerHTML=GUNS.map((g,i)=>{const own=S.owned.includes(i),eq=S.eq===i,st=gunStats(i),u=S.up[i]||[0,0,0,0];
  const bars=[['위력',st.dmg/220],['연사',(1.8-st.rate)/1.6],['배율',st.zoom/6.5],['안정',st.stab/2.4],['탄창',st.mag/16],['장전',(4-st.rel)/3]];
@@ -664,6 +671,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.up){const[i,k]=d.up.split('-').map(Number),u=S.up[i]||(S.up[i]=[0,0,0,0]),c=upCost(i,u[k]);if(u[k]<5&&S.gold>=c){S.gold-=c;u[k]++;save();SND.crit()}renderArm();return}
  if(d.mc){const j=+d.mc;if(!S.daily.cl.includes(j)){S.daily.cl.push(j);S.gold+=300;seaCheck();S.sea.sp+=30;save();SND.win()}renderMis();return}
  if(d.sc){const i=+d.sc,r=SR(i);if(!S.sea.cl.includes(i)&&S.sea.sp>=i*60){S.sea.cl.push(i);if(r.g)S.gold+=r.g;if(r.m)S.medals+=r.m;if(r.w!==undefined&&!S.owned.includes(r.w))S.owned.push(r.w);save();SND.win()}renderSea();return}
+ if(b.id==='sens'){S.sens=((S.sens??1)+1)%3;save();renderHome();SND.ui();return}
  if(b.id==='snd'){S.snd=S.snd?0:1;save();renderHome();if(S.snd)SND.ui()}});
 
 demo();renderHome();requestAnimationFrame(loop);
